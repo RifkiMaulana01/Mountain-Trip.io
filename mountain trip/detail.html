@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Pendakian Gunung</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TOMBOL KEMBALI DI POJOK -->
+<div class="back-nav">
+    <button onclick="window.location.href='index.html'" class="filter-btn">⬅️ Kembali Pilih Gunung</button>
+</div>
+
+<!-- BANNER HERO GAMBAR GUNUNG FULL -->
+<div class="detail-hero" id="detailHeroBanner">
+    <div class="hero-overlay-text">
+        <h2 id="detailNamaGunung">Nama Gunung</h2>
+        <div class="hero-meta-grid">
+            <span class="meta-item meta-mdpl" id="detailMdpl">0000 MDPL</span>
+            <span class="meta-item meta-loc" id="detailLokasi">Lokasi Provinsi</span>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="dashboard-grid">
+        
+        <!-- KOLOM KIRI DASBOR -->
+        <div class="col-left">
+            <!-- 1. PREDIKSI CUACA REAL-TIME -->
+            <section class="card">
+                <h3>🌦️ Pantauan Cuaca Real-Time (3 Jam Ke Depan)</h3>
+                <div id="statusCuaca" class="status-box"></div>
+            </section>
+
+            <!-- 2. KALKULATOR WAKTU -->
+            <section class="card">
+                <h3>⏱️ Kalkulator Estimasi Waktu Jalur</h3>
+                <div class="tab-container">
+                    <button class="tab-btn active" onclick="bukaTab(event, 'tabTektok')">🏃 Mode Tektok</button>
+                    <button class="tab-btn" onclick="bukaTab(event, 'tabCamping')">⛺ Mode Camping (Sunrise)</button>
+                </div>
+
+                <div id="tabTektok" class="tab-content default-tab">
+                    <p><strong>Rata-rata Durasi Naik-Turun:</strong> <span id="durasiTektok" class="highlight">0 Jam</span></p>
+                    <div class="form-group">
+                        <label for="jamMulaiTektok">Rencana Jam Mulai Mendaki:</label>
+                        <input type="time" id="jamMulaiTektok" value="00:00" onchange="hitungTektok()">
+                    </div>
+                    <div class="result-box">
+                        💡 Perkiraan Anda sampai di pos bawah kembali pada pukul <strong id="jamSelesaiTektok">00:00 WIB</strong>.
+                    </div>
+                </div>
+
+                <div id="tabCamping" class="tab-content">
+                    <p><strong>Rata-rata Durasi ke Area Camp:</strong> <span id="durasiCamp" class="highlight">0 Jam</span></p>
+                    <div class="form-group">
+                        <label for="jamMulaiCamp">Rencana Jam Mulai Mendaki (Hari Ke-1):</label>
+                        <input type="time" id="jamMulaiCamp" value="10:00" onchange="hitungCamping()">
+                    </div>
+                    <div class="result-box">
+                        ⛺ Anda tiba di tempat kemping sekitar jam <strong id="jamTibaCamp">00:00 WIB</strong>. Segera pasang tenda!<br>
+                        🌅 Mulailah berjalan muncak besok pagi pukul <strong class="text-danger">03:30 Pagi</strong> agar dapet *sunrise* terbaik di puncak.
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. RINCIAN BIAYA -->
+            <section class="card">
+                <h3>💰 Kalkulator Anggaran Dana Keuangan</h3>
+                <div class="form-group">
+                    <label for="jumlahOrang">Jumlah Pendaki (Orang):</label>
+                    <input type="number" id="jumlahOrang" value="1" min="1" oninput="updateBiayaSaja()">
+                </div>
+                <div class="biaya-grid">
+                    <div class="biaya-item">
+                        <span>Tiket SIMAKSI</span>
+                        <strong id="biayaSimaksi">Rp0</strong>
+                    </div>
+                    <div class="biaya-item">
+                        <span>Logistik & Makan</span>
+                        <strong id="biayaLogistik">Rp100.000</strong>
+                    </div>
+                    <div class="biaya-item">
+                        <span>Dana Darurat</span>
+                        <strong id="biayaDarurat">Rp50.000</strong>
+                    </div>
+                </div>
+                <div class="total-box">
+                    Total Estimasi Uang yang Harus Dibawa: <span id="totalBiaya">Rp0</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- KOLOM KANAN DASBOR -->
+        <div class="col-right">
+            <!-- 4. CHECKLIST PERLENGKAPAN -->
+            <section class="card">
+                <h3>🎒 Perlengkapan Wajib (Checklist)</h3>
+                <p class="subtitle">Centang barang yang sudah masuk ke dalam tas keril:</p>
+                <div class="checklist-grid-vertical">
+                    <label class="check-item"><input type="checkbox"> Tenda Dome & Matras</label>
+                    <label class="check-item"><input type="checkbox"> Sleeping Bag & Jaket Gunung</label>
+                    <label class="check-item"><input type="checkbox"> Jas Hujan / Raincoat</label>
+                    <label class="check-item"><input type="checkbox"> Senter / Headlamp</label>
+                    <label class="check-item"><input type="checkbox"> Sepatu Gunung Ber-grip</label>
+                    <label class="check-item"><input type="checkbox"> Kompor & Gas Portable</label>
+                    <label class="check-item"><input type="checkbox"> Air Minum (Min. 3 Liter)</label>
+                    <label class="check-item"><input type="checkbox"> Obat-obatan Pribadi / P3K</label>
+                </div>
+            </section>
+
+            <!-- 5. LARANGAN -->
+            <section class="card border-danger">
+                <h3 class="text-danger">🚫 Kode Etik & Larangan Keras</h3>
+                <ul class="larangan-list">
+                    <li><strong>Bawa Turun Sampahmu:</strong> Kantongi kembali seluruh bungkus plastik makanan logistik Anda.</li>
+                    <li><strong>Dilarang Petik Edelweiss:</strong> Jagalah kelestarian bunga abadi dan flora lingkungan setempat.</li>
+                    <li><strong>Jangan Buat Api Unggun:</strong> Sangat dilarang langsung di tanah karena rawan memicu kebakaran hutan.</li>
+                    <li><strong>Sopan Santun:</strong> Hindari berkata kasar, sombong, atau melamun selama di jalur pendakian.</li>
+                </ul>
+            </section>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let gunungAktif = "";
+
+    // DATABASE LENGKAP PARAMETER DATA GUNUNG
+    const dataGunung = {
+        cikuray: { nama: "Gunung Cikuray", mdpl: "2.821 MDPL", lokasi: "Garut, Jawa Barat", simaksi: 25000, tektok: 9, camp: 6, cuaca: "aman", pesan: "Cuaca cerah berawan. Jalur akar sangat padat, persiapkan fisik kaki.", foto: "assets/cikuray.webp" },
+        ciremai: { nama: "Gunung Ciremai", mdpl: "3.078 MDPL", lokasi: "Kuningan, Jawa Barat", simaksi: 50000, tektok: 11, camp: 7, cuaca: "aman", pesan: "Cerah sejuk. Waspada angin kencang saat berada di persimpangan jalan puncak.", foto: "assets/ciremai.webp" },
+        pangrango: { nama: "Gunung Pangrango", mdpl: "3.019 MDPL", lokasi: "Cianjur, Jawa Barat", simaksi: 35000, tektok: 10, camp: 6, cuaca: "aman", pesan: "Kondisi lembab berkabut di Lembah Mandalawangi. Siapkan raincoat.", foto: "assets/pangrango.webp" },
+        papandayan: { nama: "Gunung Papandayan", mdpl: "2.665 MDPL", lokasi: "Garut, Jawa Barat", simaksi: 35000, tektok: 5, camp: 3, cuaca: "aman", pesan: "Cuaca cerah berawan. Kondisi jalur belerang aman dipantau.", foto: "assets/papandayan.webp" },
+        kembang: { nama: "Gunung Kembang", mdpl: "2.344 MDPL", lokasi: "Wonosobo, Jawa Tengah", simaksi: 25000, tektok: 6, camp: 4, cuaca: "aman", pesan: "Cerah. Aturan kebersihan di basecamp via Blembem sangat ketat.", foto: "assets/kembang.webp" },
+        lawu: { nama: "Gunung Lawu", mdpl: "3.265 MDPL", lokasi: "Karanganyar, Jawa Tengah", simaksi: 25000, tektok: 10, camp: 6, cuaca: "aman", pesan: "Cuaca cerah dingin. Suhu malam hari menyentuh 7°C. Siapkan pakaian hangat.", foto: "assets/lawu.webp" },
+        merbabu: { nama: "Gunung Merbabu", mdpl: "3.142 MDPL", lokasi: "Boyolali, Jawa Tengah", simaksi: 30000, tektok: 8, camp: 5, cuaca: "badai", pesan: "🚨 PERINGATAN HUJAN BADAI! Angin kencang 45 km/jam disertai petir di Sabana 2. Tunda pendakian!", foto: "assets/merbabu.webp" },
+        mrapi: { nama: "Gunung Merapi", mdpl: "2.910 MDPL", lokasi: "Boyolali, Jawa Tengah", simaksi: 30000, tektok: 5, camp: 3, cuaca: "badai", pesan: "⚠️ STATUS WASPADA! Aktivitas vulkanik meningkat, jalur pendakian ditutup sementara.", foto: "assets/mrapi.webp" },
+        sindoro: { nama: "Gunung Sindoro", mdpl: "3.136 MDPL", lokasi: "Temanggung, Jawa Tengah", simaksi: 30000, tektok: 9, camp: 5, cuaca: "aman", pesan: "Cerah berawan. Waspada hembusan gas kawah aktif.", foto: "assets/sindoro.webp" },
+        slamet: { nama: "Gunung Slamet", mdpl: "3.428 MDPL", lokasi: "Purbalingga, Jawa Tengah", simaksi: 35000, tektok: 12, camp: 8, cuaca: "badai", pesan: "⚠️ CUACA BURUK! Kabut pekat dan hujan badai angin kencang di pos bayangan.", foto: "assets/slamet.webp" },
+        sumbing: { nama: "Gunung Sumbing", mdpl: "3.371 MDPL", lokasi: "Magelang, Jawa Tengah", simaksi: 25000, tektok: 10, camp: 6, cuaca: "aman", pesan: "Kondisi cerah sejuk. Jalur pendakian via Garung aman dilewati.", foto: "assets/sumbing.webp" },
+        ungaran: { nama: "Gunung Ungaran", mdpl: "2.050 MDPL", lokasi: "Semarang, Jawa Tengah", simaksi: 15000, tektok: 4, camp: 2.5, cuaca: "aman", pesan: "Cerah segar. Jalur via Perantunan sangat kondusif untuk camp ceria.", foto: "assets/ungaran.webp" },
+        argopuro: { nama: "Gunung Argopuro", mdpl: "3.088 MDPL", lokasi: "Probolinggo, Jawa Timur", simaksi: 45000, tektok: 24, camp: 18, cuaca: "aman", pesan: "Cerah berawan. Jalur terpanjang di Jawa, kelola manajemen logistik air dengan baik.", foto: "assets/argopuro.webp" },
+        arjuno: { nama: "Gunung Arjuno", mdpl: "3.339 MDPL", lokasi: "Pasuruan, Jawa Timur", simaksi: 30000, tektok: 12, camp: 8, cuaca: "aman", pesan: "Kabut tipis di area Alas Lali Jiwo. Tetap di rombongan utama.", foto: "assets/arjuno.webp" },
+        bromo: { nama: "Gunung Bromo", mdpl: "2.329 MDPL", lokasi: "Probolinggo, Jawa Timur", simaksi: 35000, tektok: 3, camp: 2, cuaca: "aman", pesan: "Cerah berpasir indah di area lautan pasir.", foto: "assets/bromo.webp" },
+        semeru: { nama: "Gunung Semeru", mdpl: "3.676 MDPL", lokasi: "Lumajang, Jawa Timur", simaksi: 25000, tektok: 14, camp: 8, cuaca: "aman", pesan: "Cerah sejuk di Ranu Kumbolo. Suhu malam ekstrem mendekati 4°C.", foto: "assets/semeru.webp" },
+        kerinci: { nama: "Gunung Kerinci", mdpl: "3.805 MDPL", lokasi: "Kerinci, Jambi", simaksi: 40000, tektok: 14, camp: 9, cuaca: "aman", pesan: "Cuaca cerah di atap Sumatra. Waspada jalur akar yang licin.", foto: "assets/kerinci.webp" },
+        rinjani: { nama: "Gunung Rinjani", mdpl: "3.726 MDPL", lokasi: "Lombok, NTB", simaksi: 50000, tektok: 16, camp: 10, cuaca: "aman", pesan: "Cerah benderang di area Danau Segara Anak. Angin puncak normal.", foto: "assets/rinjani.webp" }
+    };
+
+    // LOGIKA PARSING PARAMETER URL (?gunung=...)
+    function dapatkanDataDariUrl() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const idGunung = urlParams.get('gunung');
+
+        if (idGunung && dataGunung[idGunung]) {
+            gunungAktif = idGunung;
+            const info = dataGunung[idGunung];
+
+            // 1. Tampilkan Gambar Background Full
+            const hero = document.getElementById("detailHeroBanner");
+            hero.style.backgroundImage = `linear-gradient(rgba(15, 23, 42, 0.3), rgba(15, 23, 42, 0.95)), url('${info.foto}')`;
+
+            // 2. Isi Identitas Teks
+            document.getElementById("detailNamaGunung").innerText = info.nama;
+            document.getElementById("detailMdpl").innerText = info.mdpl;
+            document.getElementById("detailLokasi").innerText = "📍 " + info.lokasi;
+
+            // 3. Update Box Cuaca
+            const boxCuaca = document.getElementById("statusCuaca");
+            if (info.cuaca === "aman") {
+                boxCuaca.className = "status-box status-aman";
+                boxCuaca.innerHTML = `<span class="icon">✅</span><div><strong>STATUS: AMAN UNTUK PENDAKIAN</strong><p>${info.pesan}</p></div>`;
+            } else {
+                boxCuaca.className = "status-box status-bahaya";
+                boxCuaca.innerHTML = `<span class="icon">🚨</span><div><strong>STATUS: HUJAN BADAI / BAHAYA</strong><p>${info.pesan}</p></div>`;
+            }
+
+            // 4. Update Durasi Jam
+            document.getElementById("durasiTektok").innerText = info.tektok + " Jam";
+            document.getElementById("durasiCamp").innerText = info.camp + " Jam";
+
+            updateBiayaSaja();
+        } else {
+            // Jika tidak ada parameter yang valid, lempar balik ke index
+            window.location.href = "index.html";
+        }
+    }
+
+    function updateBiayaSaja() {
+        const info = dataGunung[gunungAktif];
+        const jumlahOrang = parseInt(document.getElementById("jumlahOrang").value) || 1;
+
+        const totalSimaksi = info.simaksi * jumlahOrang;
+        const totalLogistik = 100000 * jumlahOrang;
+        const totalDarurat = 50000 * jumlahOrang;
+        const totalSemua = totalSimaksi + totalLogistik + totalDarurat;
+
+        document.getElementById("biayaSimaksi").innerText = "Rp" + totalSimaksi.toLocaleString('id-ID');
+        document.getElementById("biayaLogistik").innerText = "Rp" + totalLogistik.toLocaleString('id-ID');
+        document.getElementById("biayaDarurat").innerText = "Rp" + totalDarurat.toLocaleString('id-ID');
+        document.getElementById("totalBiaya").innerText = "Rp" + totalSemua.toLocaleString('id-ID');
+
+        hitungTektok();
+        hitungCamping();
+    }
+
+    function hitungTektok() {
+        const jamMulai = document.getElementById("jamMulaiTektok").value;
+        const durasi = dataGunung[gunungAktif].tektok;
+        document.getElementById("jamSelesaiTektok").innerText = tambahJam(jamMulai, durasi) + " WIB";
+    }
+
+    function hitungCamping() {
+        const jamMulai = document.getElementById("jamMulaiCamp").value;
+        const durasi = dataGunung[gunungAktif].camp;
+        document.getElementById("jamTibaCamp").innerText = tambahJam(jamMulai, durasi) + " WIB";
+    }
+
+    function tambahJam(waktuAsal, durasiJam) {
+        let [jam, menit] = waktuAsal.split(':').map(Number);
+        let totalMenit = (jam * 60) + menit + Math.round(durasiJam * 60);
+        let jamBaru = Math.floor(totalMenit / 60) % 24;
+        let menitBaru = totalMenit % 60;
+        return String(jamBaru).padStart(2, '0') + ":" + String(menitBaru).padStart(2, '0');
+    }
+
+    function bukaTab(evt, namaTab) {
+        const contents = document.getElementsByClassName("tab-content");
+        for (let content of contents) { content.style.display = "none"; }
+        
+        const buttons = document.getElementsByClassName("tab-btn");
+        for (let btn of buttons) { btn.classList.remove("active"); }
+        
+        document.getElementById(namaTab).style.display = "block";
+        evt.currentTarget.classList.add("active");
+    }
+
+    window.onload = dapatkanDataDariUrl;
+</script>
+</body>
+</html>

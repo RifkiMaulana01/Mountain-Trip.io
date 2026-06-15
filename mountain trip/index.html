@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PuncakAman - Dasbor Pendakian Pintar</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>Mau Muncak Ke Mana Nih?</h1>
+        <p>Pilih wilayah dan temukan panduan mendaki serta prediksi cuaca gunung impianmu!</p>
+        
+        <!-- TOMBOL FILTER WILAYAH -->
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterWilayah('semua')">Semua Wilayah</button>
+            <button class="filter-btn" onclick="filterWilayah('jabar')">Jawa Barat</button>
+            <button class="filter-btn" onclick="filterWilayah('jateng')">Jawa Tengah</button>
+            <button class="filter-btn" onclick="filterWilayah('jatim')">Jawa Timur</button>
+            <button class="filter-btn" onclick="filterWilayah('luar')">Luar Jawa</button>
+        </div>
+
+        <!-- FITUR BARU: KOLOM PENCARIAN GUNUNG -->
+        <div class="search-container">
+            <input type="text" id="inputCari" onkeyup="cariGunung()" placeholder="Ketik nama gunung yang kamu cari di sini...">
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <section class="card-section">
+        <div class="gallery-grid" id="galeriGunung">
+            <!-- Kartu gunung akan digenerate otomatis oleh JavaScript -->
+        </div>
+    </section>
+</div>
+
+<!-- FITUR BARU: PEMUTAR MUSIK INDIE PENDAKIAN (Widget Pojok Layar) -->
+<div class="audio-player-widget">
+    <button id="btnMusik" onclick="kontrolMusik()">🎵 Putar Musik Syahdu</button>
+    <!-- Musik instrumen alam akustik gratis -->
+<audio id="musikGunung" loop src="assets/musik-pendaki.mp3"></audio>
+</div>
+
+<script>
+    // DATABASE STRUKTUR GUNUNG SESUAI ISI ASSETS KAMU
+    const dataGunung = {
+        cikuray: { nama: "Gunung Cikuray", mdpl: "2.821 MDPL", lokasi: "Garut, Jawa Barat", wilayah: "jabar", foto: "assets/cikuray.webp" },
+        ciremai: { nama: "Gunung Ciremai", mdpl: "3.078 MDPL", lokasi: "Kuningan, Jawa Barat", wilayah: "jabar", foto: "assets/ciremai.webp" },
+        pangrango: { nama: "Gunung Pangrango", mdpl: "3.019 MDPL", lokasi: "Cianjur, Jawa Barat", wilayah: "jabar", foto: "assets/pangrango.webp" },
+        papandayan: { nama: "Gunung Papandayan", mdpl: "2.665 MDPL", lokasi: "Garut, Jawa Barat", wilayah: "jabar", foto: "assets/papandayan.webp" },
+        kembang: { nama: "Gunung Kembang", mdpl: "2.344 MDPL", lokasi: "Wonosobo, Jawa Tengah", wilayah: "jateng", foto: "assets/kembang.webp" },
+        lawu: { nama: "Gunung Lawu", mdpl: "3.265 MDPL", lokasi: "Karanganyar, Jawa Tengah", wilayah: "jateng", foto: "assets/lawu.webp" },
+        merbabu: { nama: "Gunung Merbabu", mdpl: "3.142 MDPL", lokasi: "Boyolali, Jawa Tengah", wilayah: "jateng", foto: "assets/merbabu.webp" },
+        mrapi: { nama: "Gunung Merapi", mdpl: "2.910 MDPL", lokasi: "Boyolali, Jawa Tengah", wilayah: "jateng", foto: "assets/mrapi.webp" },
+        sindoro: { nama: "Gunung Sindoro", mdpl: "3.136 MDPL", lokasi: "Temanggung, Jawa Tengah", wilayah: "jateng", foto: "assets/sindoro.webp" },
+        slamet: { nama: "Gunung Slamet", mdpl: "3.428 MDPL", lokasi: "Purbalingga, Jawa Tengah", wilayah: "jateng", foto: "assets/slamet.webp" },
+        sumbing: { nama: "Gunung Sumbing", mdpl: "3.371 MDPL", lokasi: "Magelang, Jawa Tengah", wilayah: "jateng", foto: "assets/sumbing.webp" },
+        ungaran: { nama: "Gunung Ungaran", mdpl: "2.050 MDPL", lokasi: "Semarang, Jawa Tengah", wilayah: "jateng", foto: "assets/ungaran.webp" },
+        argopuro: { nama: "Gunung Argopuro", mdpl: "3.088 MDPL", lokasi: "Probolinggo, Jawa Timur", wilayah: "jatim", foto: "assets/argopuro.webp" },
+        arjuno: { nama: "Gunung Arjuno", mdpl: "3.339 MDPL", lokasi: "Pasuruan, Jawa Timur", wilayah: "jatim", foto: "assets/arjuno.webp" },
+        bromo: { nama: "Gunung Bromo", mdpl: "2.329 MDPL", lokasi: "Probolinggo, Jawa Timur", wilayah: "jatim", foto: "assets/bromo.webp" },
+        semeru: { nama: "Gunung Semeru", mdpl: "3.676 MDPL", lokasi: "Lumajang, Jawa Timur", wilayah: "jatim", foto: "assets/semeru.webp" },
+        kerinci: { nama: "Gunung Kerinci", mdpl: "3.805 MDPL", lokasi: "Kerinci, Jambi", wilayah: "luar", foto: "assets/kerinci.webp" },
+        rinjani: { nama: "Gunung Rinjani", mdpl: "3.726 MDPL", lokasi: "Lombok, NTB", wilayah: "luar", foto: "assets/rinjani.webp" }
+    };
+
+    let wilayahAktif = "semua";
+
+    function tampilkanSemuaGunung() {
+        const grid = document.getElementById("galeriGunung");
+        grid.innerHTML = ""; 
+
+        for (let key in dataGunung) {
+            const g = dataGunung[key];
+            const card = document.createElement("div");
+            card.className = "mountain-card";
+            card.setAttribute("data-wilayah", g.wilayah);
+            card.setAttribute("data-nama", g.nama.toLowerCase());
+            
+            card.onclick = () => {
+                window.location.href = `detail.html?gunung=${key}`;
+            };
+
+            card.innerHTML = `
+                <div class="badge-mdpl">${g.mdpl}</div>
+                <img src="${g.foto}" alt="${g.nama}">
+                <div class="mountain-info">
+                    <h3>${g.nama}</h3>
+                    <p>📍 ${g.lokasi}</p>
+                </div>
+            `;
+            grid.appendChild(card);
+        }
+    }
+
+    function filterWilayah(wilayah) {
+        wilayahAktif = wilayah;
+        const buttons = document.getElementsByClassName("filter-btn");
+        for (let btn of buttons) { btn.classList.remove("active"); }
+        event.target.classList.add("active");
+
+        // Jalankan pencarian ulang agar sinkron dengan kata kunci di search bar
+        cariGunung();
+    }
+
+    // LOGIKA FILTER DAN PENCARIAN SINKRON
+    function cariGunung() {
+        const kataKunci = document.getElementById("inputCari").value.toLowerCase();
+        const cards = document.getElementsByClassName("mountain-card");
+
+        for (let card of cards) {
+            const dataWilayah = card.getAttribute("data-wilayah");
+            const namaGunung = card.getAttribute("data-nama");
+
+            const cocokWilayah = (wilayahAktif === "semua" || dataWilayah === wilayahAktif);
+            const cocokNama = namaGunung.includes(kataKunci);
+
+            if (cocokWilayah && cocokNama) {
+                card.style.display = "block";
+            } else {
+                card.style.display = "none";
+            }
+        }
+    }
+
+    // LOGIKA PEMUTAR MUSIK WIDGET
+    function kontrolMusik() {
+        const audio = document.getElementById("musikGunung");
+        const btn = document.getElementById("btnMusik");
+
+        if (audio.paused) {
+            audio.play();
+            btn.innerText = "⏸️ Jeda Musik Syahdu";
+            btn.style.background = "linear-gradient(135deg, #e74c3c, #c0392b)";
+        } else {
+            audio.pause();
+            btn.innerText = "🎵 Putar Musik Syahdu";
+            btn.style.background = "linear-gradient(135deg, #11998e, #38ef7d)";
+        }
+    }
+
+    window.onload = tampilkanSemuaGunung;
+</script>
+</body>
+</html>
